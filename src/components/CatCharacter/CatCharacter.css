@@ -1,0 +1,13 @@
+.cat-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  display: block;
+  cursor: grab;
+  touch-action: none;
+}
+
+.cat-canvas:active {
+  cursor: grabbing;
+}
