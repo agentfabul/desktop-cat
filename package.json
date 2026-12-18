@@ -1,7 +1,7 @@
 {
   "name": "floating-desktop-cat",
   "private": true,
-  "version": "1.0.0",
+  "version": "1.1.0",
   "type": "module",
   "description": "A tuxedo cat that lives on your Windows desktop.",
   "license": "MIT",
@@ -10,7 +10,7 @@
     "build": "tsc -p tsconfig.json && vite build",
     "typecheck": "tsc -p tsconfig.json",
     "test": "vitest run",
-    "sprites": "python tools/slice_sprites.py",
+    "sprites": "python tools/slice_sprites.py && python tools/rig_frames.py",
     "tauri": "tauri",
     "app:dev": "tauri dev",
     "app:build": "tauri build"

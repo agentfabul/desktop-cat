@@ -7,7 +7,7 @@ Built with Tauri 2 (Rust), React 19, TypeScript and HTML5 Canvas.
 ## Download and install
 
 1. Open the [latest release](https://github.com/agentfabul/desktop-cat/releases/latest).
-2. Download **`DesktopCat_1.0.0_x64-setup.exe`** and run it. It installs for your user only, so no admin rights are needed.
+2. Download **`DesktopCat_1.1.0_x64-setup.exe`** and run it. It installs for your user only, so no admin rights are needed.
 3. Windows SmartScreen may say "Windows protected your PC" because the app is not code-signed. Click **More info → Run anyway**.
 4. The cat appears on your desktop and a cat icon is added to the system tray.
 
@@ -20,7 +20,7 @@ To uninstall, use **Settings → Apps → Installed apps → Desktop Cat → Uni
 After building from source (see below), the installer is at:
 
 ```
-src-tauri\target\release\bundle\nsis\Desktop Cat_1.0.0_x64-setup.exe
+src-tauri\target\release\bundle\nsis\Desktop Cat_1.1.0_x64-setup.exe
 ```
 
 It installs for the current user only (no admin rights needed). The portable executable is `src-tauri\target\release\desktop-cat.exe`.
@@ -82,12 +82,13 @@ npm run typecheck
 npm run sprites
 ```
 
-`npm run sprites` re-cuts `art-source/tuxedo-cat-sheet.webp` into `src/assets/cat/cat-atlas.png` (needs Python with Pillow and NumPy).
+`npm run sprites` re-cuts `art-source/tuxedo-cat-sheet.webp` into `src/assets/cat/cat-atlas.png` and then builds the walking and grooming frames (needs Python with Pillow and NumPy).
 
 ## How it works
 
 - **Window**: one small transparent, borderless, always-on-top, non-focusable window that travels with the cat. Pixel-accurate hit testing toggles click-through so only the cat is clickable.
 - **Artwork**: `tools/slice_sprites.py` removes the paper background, separates the yarn ball from the play pose, finds the eyes for blinking, and packs the six poses into an atlas with ground anchors so every pose shares one scale and floor line.
+- **Walking and grooming**: `tools/rig_frames.py` cuts the legs, tail, head and front paw out of the original painting and turns them at the hips, shoulders, neck and elbow. That makes a 10-frame walk cycle where the feet stay planted while the body moves forward, and a grooming loop where the cat licks its paw and washes its face. The gaps the moved parts leave are filled from the surrounding fur.
 - **Animation**: a finite state machine (`IDLE, WALKING, RUNNING, JUMPING, PLAYING, SITTING, LYING_DOWN, SLEEPING, FOLLOWING_CURSOR, DRAGGING, GROOMING, STRETCHING`) with conflict rules, cross-fades between poses and when turning, blinking, breathing, a stride-synced walk cycle, a gallop, and jumps with anticipation, flight and landing.
 - **Behaviour**: weighted random idle choices that never repeat back-to-back, an energy level that makes naps likelier over time, cursor following with walk/run selection, and yarn play (bat, watch, chase, pounce).
 - **Multi-monitor**: the cat stays inside monitor work areas, can cross between screens, is rescued if a monitor is unplugged, and remembers its position.
@@ -110,6 +111,7 @@ src-tauri/
   src/lib.rs    tray, window lifecycle, single instance, autostart
   tauri.conf.json
 tools/slice_sprites.py
+tools/rig_frames.py
 art-source/     original sprite sheet and icon source
 ```
 

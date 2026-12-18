@@ -1,4 +1,6 @@
-export type PoseName = "walk_a" | "walk_b" | "leap" | "sleep" | "play" | "stand";
+export type BasePose = "walk_a" | "walk_b" | "leap" | "sleep" | "play" | "stand";
+export type GroomPose = "groom_0" | "groom_1" | "groom_2" | "groom_3";
+export type PoseName = BasePose | GroomPose | `step_${number}`;
 
 export interface EyeSpot {
   x: number;
@@ -20,7 +22,8 @@ export interface FrameRect {
 
 export interface AtlasMeta {
   image: string;
-  frames: Record<PoseName, FrameRect>;
+  frames: Record<string, FrameRect>;
+  cycles: { walk: number; walkStride: number };
   yarn: { w: number; h: number; source: { x: number; y: number } };
 }
 

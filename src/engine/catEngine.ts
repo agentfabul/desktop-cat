@@ -692,7 +692,8 @@ export class CatEngine {
     const runV = s.runSpeed * this.dpr;
     if (sp < walkV * 0.12) return this.facePose(standPose(T));
     if (sp > (walkV + runV) / 2) return this.facePose(runPose(this.move.travelled / (this.catH * 1.05)));
-    return this.facePose(walkPose(this.move.travelled / (this.catH * 0.5)));
+    const stride = (this.catH * ATLAS.cycles.walkStride) / SOURCE_STAND_HEIGHT;
+    return this.facePose(walkPose(this.move.travelled / stride, ATLAS.cycles.walk));
   }
 
   private facePose(p: PoseDraw): PoseDraw {

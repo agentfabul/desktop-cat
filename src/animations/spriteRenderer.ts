@@ -122,7 +122,7 @@ export class SpriteRenderer {
 
     if (previous && mix < 1) {
       this.drawPose(anchor, catH, previous, 1 - mix, false);
-      this.drawPose(anchor, catH, current, mix, true);
+      this.drawPose(anchor, catH, current, 1, true);
     } else {
       this.drawPose(anchor, catH, current, 1, true);
     }

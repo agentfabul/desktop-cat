@@ -1,5 +1,5 @@
 import { CatState } from "../types/cat";
-import type { PoseDraw, PoseName } from "../types/animation";
+import type { GroomPose, PoseDraw, PoseName } from "../types/animation";
 
 export type TransitionSource = "user" | "auto" | "system";
 
@@ -50,16 +50,15 @@ export function pose(name: PoseName, extra: Partial<PoseDraw> = {}): PoseDraw {
 const breathe = (t: number, period: number, depth: number) => 1 + depth * Math.sin((TAU * t) / period);
 
 export function standPose(t: number): PoseDraw {
-  return pose("stand", { scaleY: breathe(t, 3.2, 0.006) });
+  return pose("stand", { scaleY: breathe(t, 3.2, 0.006), cycle: true });
 }
 
-export function walkPose(phase: number): PoseDraw {
-  const half = phase * 2;
-  const frac = half - Math.floor(half);
-  const name: PoseName = Math.floor(half) % 2 === 0 ? "walk_a" : "walk_b";
-  return pose(name, {
-    offsetY: -0.014 * Math.sin(Math.PI * frac),
-    rotation: 0.012 * Math.sin(TAU * phase),
+export function walkPose(phase: number, frames: number): PoseDraw {
+  const p = phase - Math.floor(phase);
+  const index = Math.floor(p * frames) % frames;
+  return pose(`step_${index}`, {
+    offsetY: -0.006 * (1 - Math.cos(4 * Math.PI * p)),
+    rotation: 0.006 * Math.sin(TAU * p),
     cycle: true,
   });
 }
@@ -86,12 +85,29 @@ export function sitPose(t: number): PoseDraw {
   return pose("play", { scaleY: breathe(t, 3.4, 0.006) });
 }
 
+const GROOM_LOOP = 4.6;
+
+function groomFrame(t: number): { name: PoseName; closed: boolean } {
+  const u = t % GROOM_LOOP;
+  if (u < 0.35) return { name: "groom_0", closed: false };
+  if (u < 2.15) {
+    const lick = Math.floor((u - 0.35) / 0.2) % 2 === 1;
+    return { name: lick ? "groom_2" : "groom_1", closed: lick };
+  }
+  if (u < 3.35) {
+    const wash = Math.floor((u - 2.15) / 0.3) % 2 === 0;
+    return { name: wash ? "groom_3" : "groom_1", closed: true };
+  }
+  if (u < 3.7) return { name: "groom_0", closed: false };
+  return { name: "play", closed: false };
+}
+
 export function groomPose(t: number): PoseDraw {
-  const lick = Math.sin(TAU * t * 1.7);
-  return pose("play", {
-    rotation: 0.03 * lick,
-    offsetY: 0.004 * (1 + lick),
-    eyesClosed: lick > 0.1,
+  const f = groomFrame(t);
+  return pose(f.name as GroomPose | "play", {
+    scaleY: breathe(t, 3.4, 0.005),
+    eyesClosed: f.closed,
+    cycle: t > 0.2,
   });
 }
 

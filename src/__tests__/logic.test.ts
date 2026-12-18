@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { AnimationController } from "../animations/animationController";
-import { canTransition, pose, runPose, walkPose } from "../animations/animationStates";
+import { canTransition, groomPose, pose, runPose, standPose, walkPose } from "../animations/animationStates";
 import { CursorFollower, CursorTracker } from "../behaviors/cursorFollower";
 import { IdleBehavior } from "../behaviors/idleBehavior";
 import { Jump } from "../behaviors/jumpBehavior";
@@ -51,8 +51,9 @@ describe("state machine rules", () => {
     a.present(pose("stand"));
     expect(a.present(pose("sleep")).previous?.pose).toBe("stand");
     const b = new AnimationController(() => 0.5);
-    b.present(walkPose(0));
-    expect(b.present(walkPose(0.6)).previous).toBeNull();
+    b.present(walkPose(0, 10));
+    expect(b.present(walkPose(0.6, 10)).previous).toBeNull();
+    expect(b.present(standPose(0)).previous).toBeNull();
   });
 
   it("cross-fades when the cat turns around", () => {
@@ -71,9 +72,17 @@ describe("state machine rules", () => {
 });
 
 describe("gait poses", () => {
-  it("alternates the two original walking poses", () => {
-    expect(walkPose(0.1).pose).toBe("walk_a");
-    expect(walkPose(0.6).pose).toBe("walk_b");
+  it("steps through every frame of the walk cycle in order", () => {
+    const seen = Array.from({ length: 10 }, (_, i) => walkPose(i / 10 + 0.01, 10).pose);
+    expect(seen).toEqual(Array.from({ length: 10 }, (_, i) => `step_${i}`));
+    expect(walkPose(1.05, 10).pose).toBe("step_0");
+    expect(walkPose(-0.05, 10).pose).toBe("step_9");
+  });
+
+  it("licks and washes while grooming, then rests", () => {
+    const frames = new Set(Array.from({ length: 46 }, (_, i) => groomPose(i * 0.1).pose));
+    for (const f of ["groom_0", "groom_1", "groom_2", "groom_3", "play"]) expect(frames.has(f as never)).toBe(true);
+    expect(groomPose(0.6).eyesClosed).toBe(true);
   });
 
   it("uses the leap pose for the extended phase of a gallop", () => {
