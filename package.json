@@ -4,6 +4,7 @@
   "version": "1.0.0",
   "type": "module",
   "description": "A tuxedo cat that lives on your Windows desktop.",
+  "license": "MIT",
   "scripts": {
     "dev": "vite",
     "build": "tsc -p tsconfig.json && vite build",

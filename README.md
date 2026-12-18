@@ -112,3 +112,7 @@ src-tauri/
 tools/slice_sprites.py
 art-source/     original sprite sheet and icon source
 ```
+
+## License
+
+[MIT](LICENSE) © 2026 agentfabul
