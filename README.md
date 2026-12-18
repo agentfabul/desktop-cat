@@ -7,7 +7,7 @@ Built with Tauri 2 (Rust), React 19, TypeScript and HTML5 Canvas.
 ## Download and install
 
 1. Open the [latest release](https://github.com/agentfabul/desktop-cat/releases/latest).
-2. Download **`Desktop Cat_1.0.0_x64-setup.exe`** and run it. It installs for your user only, so no admin rights are needed.
+2. Download **`DesktopCat_1.0.0_x64-setup.exe`** and run it. It installs for your user only, so no admin rights are needed.
 3. Windows SmartScreen may say "Windows protected your PC" because the app is not code-signed. Click **More info → Run anyway**.
 4. The cat appears on your desktop and a cat icon is added to the system tray.
 
